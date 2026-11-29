@@ -3,54 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WanderPro | Travel Intelligence & Itinerari Reali</title>
-  
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="WanderPro v4: scopri luoghi reali, filtra le trappole per turisti, genera itinerari con orari e percorsi stradali veri." />
+  <title>WanderPro v4 | Travel Intelligence & Itinerari Reali</title>
+
+  <!-- PWA Manifest & Icona SVG -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14c-8.3 0-15 6.7-15 15 0 11.2 15 23 15 23s15-11.8 15-23c0-8.3-6.7-15-15-15zm0 20.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z' fill='%23fff'/%3E%3C/svg%3E" />
+
+  <!-- Leaflet + MarkerCluster CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Header con Meteo Live e Salvati -->
   <header class="app-header">
     <div class="container header-content">
       <div class="brand">
-        <div class="brand-badge">PRO</div>
+        <div class="brand-badge">v4 PRO</div>
         <div>
           <h1>WanderPro</h1>
-          <p class="subtitle">Scopri luoghi reali, filtra le trappole per turisti e genera itinerari</p>
+          <p class="subtitle">Scopri luoghi reali, filtra le trappole per turisti e pianifica orari e percorsi</p>
         </div>
       </div>
 
       <div class="header-right">
-        <div id="weather-widget" class="weather-widget hidden" title="Meteo in tempo reale nella destinazione">
-          <span id="weather-icon">☀️</span>
-          <div>
+        <div id="weather-widget" class="weather-widget hidden" title="Meteo live nella destinazione">
+          <span id="weather-icon" class="weather-icon">☀️</span>
+          <div class="weather-info">
             <strong id="weather-temp">--°C</strong>
             <small id="weather-desc">Meteo</small>
           </div>
-          <button type="button" id="indoor-quick-btn" class="btn-mini-indoor hidden">☔ Solo al coperto</button>
+          <div id="weather-forecast" class="weather-forecast"></div>
+          <button type="button" id="indoor-quick-btn" class="btn-mini-indoor hidden">☔ Al coperto</button>
         </div>
 
+        <button type="button" id="install-app-btn" class="btn-install hidden" title="Installa come App sul dispositivo">
+          📲 Installa
+        </button>
+
+        <button type="button" id="theme-toggle-btn" class="btn-icon" title="Attiva/Disattiva Dark Mode" aria-label="Cambia tema">
+          🌙
+        </button>
+
         <button type="button" id="saved-view-btn" class="btn-saved-header">
-          ❤️ Il mio Viaggio (<span id="saved-count">0</span>)
+          ❤️ I miei Viaggi (<span id="saved-count">0</span>)
         </button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Pannello Ricerca e Controlli Avanzati -->
-    <section class="search-panel" aria-label="Ricerca e filtri avanzati">
+    <!-- Pannello Ricerca e Controlli -->
+    <section class="search-panel no-print" aria-label="Ricerca e filtri avanzati">
       <form id="search-form" class="search-bar">
-        <div class="input-group">
-          <input 
-            type="text" 
-            id="location-input" 
-            placeholder="Dove vuoi andare? (es. Torino, Alba, Billund, Roma...)" 
+        <div class="input-group autocomplete-wrapper">
+          <input
+            type="text"
+            id="location-input"
+            placeholder="Dove vuoi andare? (es. Torino, Alba, Billund, Tokyo...)"
             autocomplete="off"
             required
           />
+          <ul id="autocomplete-list" class="autocomplete-list hidden" role="listbox"></ul>
           <button type="button" id="geo-btn" class="btn-secondary" title="Usa la mia posizione GPS">
             📍 Vicino a me
           </button>
@@ -58,7 +77,7 @@
         <button type="submit" id="search-btn" class="btn-primary">Esplora</button>
       </form>
 
-      <!-- Filtri principali -->
+      <!-- Filtri Principali -->
       <div class="filters-grid">
         <div class="filter-item">
           <label for="category-select">Cosa cerchi</label>
@@ -98,13 +117,18 @@
             <option value="distance">Distanza (più vicini prima)</option>
           </select>
         </div>
+
+        <div class="filter-item">
+          <label for="quick-filter-input">Filtra nei risultati</label>
+          <input type="text" id="quick-filter-input" placeholder="Es. pizza, museo, parco..." autocomplete="off" />
+        </div>
       </div>
 
-      <!-- Switch rapidi + Generatore Giornata Perfetta -->
+      <!-- Barra Pro: Anti-Pioggia + Generatore Itinerario -->
       <div class="pro-bar">
         <label class="chip-toggle">
           <input type="checkbox" id="indoor-checkbox" />
-          <span>🏛️ Solo luoghi al coperto (anti-pioggia)</span>
+          <span>🏛️ Solo al coperto (anti-pioggia)</span>
         </label>
 
         <div class="generator-box">
@@ -118,13 +142,39 @@
         </div>
       </div>
 
-      <!-- Barra stato e azioni viaggio -->
+      <!-- Barra Gestione Multi-Viaggio + Ora Partenza (visibile in modalità Viaggi) -->
+      <div id="trip-manager-bar" class="trip-manager-bar hidden">
+        <div class="trip-select-group">
+          <label for="trip-selector">🧳 Viaggio:</label>
+          <select id="trip-selector"></select>
+          <button type="button" id="new-trip-btn" class="btn-outline" title="Crea nuovo viaggio">+ Nuovo</button>
+          <button type="button" id="rename-trip-btn" class="btn-outline" title="Rinomina viaggio">✏️</button>
+          <button type="button" id="delete-trip-btn" class="btn-danger-outline" title="Elimina viaggio">🗑️</button>
+        </div>
+
+        <div class="start-time-group">
+          <label for="start-time-input">🕒 Ora di partenza:</label>
+          <input type="time" id="start-time-input" value="09:30" />
+        </div>
+      </div>
+
+      <!-- Tabs Giorni -->
+      <div id="day-tabs-bar" class="day-tabs-bar hidden"></div>
+
+      <!-- Barra Stato e Azioni Viaggio -->
       <div class="results-toolbar">
-        <span id="status-text" class="status-text">Inserisci una destinazione per avviare l'analisi in tempo reale.</span>
+        <span id="status-text" class="status-text">Inserisci una destinazione o muovi la mappa per iniziare.</span>
         <div class="toolbar-actions">
-          <button type="button" id="share-trip-btn" class="btn-share hidden">🔗 Condividi Link Viaggio</button>
-          <button type="button" id="route-gmaps-btn" class="btn-route hidden">🗺️ Apri Percorso Multi-Tappa</button>
-          <button type="button" id="clear-saved-btn" class="btn-danger-outline hidden">Svuota</button>
+          <select id="travel-mode-select" class="mini-select hidden" title="Modalità percorso reale">
+            <option value="walking" selected>🚶 A piedi</option>
+            <option value="driving">🚗 In auto</option>
+          </select>
+          <button type="button" id="route-gmaps-btn" class="btn-route hidden">🗺️ Naviga su Maps</button>
+          <button type="button" id="share-trip-btn" class="btn-share hidden">🔗 Link Viaggio</button>
+          <button type="button" id="copy-text-btn" class="btn-outline hidden">📋 Copia Testo</button>
+          <button type="button" id="print-trip-btn" class="btn-outline hidden">🖨️ Stampa / PDF</button>
+          <button type="button" id="clear-saved-btn" class="btn-danger-outline hidden">Svuota tappe</button>
+
           <div class="view-toggle" role="group" aria-label="Cambia visualizzazione">
             <button type="button" id="toggle-list" class="toggle-btn active">Schede</button>
             <button type="button" id="toggle-map" class="toggle-btn">Mappa</button>
@@ -132,31 +182,35 @@
         </div>
       </div>
 
-      <!-- Riepilogo Budget & Tempi (visibile in modalità Viaggio Salvato) -->
+      <!-- Riepilogo Viaggio -->
       <div id="trip-summary-bar" class="trip-summary-bar hidden">
         <div class="summary-stat">
           <span>📍 Tappe</span>
           <strong id="sum-stops">0</strong>
         </div>
         <div class="summary-stat">
-          <span>⏱️ Tempo stimato</span>
+          <span>⏱️ Tempo Visite</span>
           <strong id="sum-hours">0h</strong>
         </div>
         <div class="summary-stat">
-          <span>💶 Budget stimato</span>
+          <span>💶 Budget Stimato</span>
           <strong id="sum-budget">0 €</strong>
         </div>
         <div class="summary-stat">
-          <span>🚶 Distanza percorso</span>
-          <strong id="sum-km">0 km</strong>
+          <span>🛣️ Percorso Reale</span>
+          <strong id="sum-km">-- km</strong>
+        </div>
+        <div class="summary-stat">
+          <span>🧭 Spostamenti</span>
+          <strong id="sum-travel-time">-- min</strong>
         </div>
       </div>
     </section>
 
-    <!-- Messaggi di stato -->
+    <!-- Messaggi di Stato -->
     <div id="loader" class="state-box hidden" role="status">
       <div class="spinner"></div>
-      <p>Analisi punti di interesse, meteo e dati enciclopedici in corso...</p>
+      <p id="loader-text">Interrogazione database geografico in corso...</p>
     </div>
 
     <div id="message-box" class="state-box hidden" role="alert"></div>
@@ -164,22 +218,26 @@
     <!-- Layout Principale: Lista + Mappa -->
     <section id="content-area" class="content-layout hidden">
       <div id="results-list" class="results-list" aria-live="polite"></div>
-      <div id="map-wrapper" class="map-wrapper">
+      <div id="map-wrapper" class="map-wrapper no-print">
+        <button type="button" id="search-area-btn" class="search-area-btn hidden">
+          🔍 Cerca in questa zona
+        </button>
         <div id="map"></div>
       </div>
     </section>
   </main>
 
-  <footer class="app-footer">
+  <footer class="app-footer no-print">
     <div class="container">
-      <p>WanderPro • Dati in tempo reale da OpenStreetMap, Wikipedia &amp; Open-Meteo. Nessuna API Key richiesta, 100% gratuito.</p>
+      <p>WanderPro v4 PWA • OpenStreetMap, OSRM Routing, Wikipedia &amp; Open-Meteo. 100% gratuito, senza API Key, pronto anche offline.</p>
     </div>
   </footer>
 
-  <!-- Toast notifiche rapide -->
   <div id="toast" class="toast hidden"></div>
 
+  <!-- Leaflet + MarkerCluster JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
   <script src="app.js"></script>
 </body>
 </html>
