@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Esplora Dintorni | Scopri luoghi reali vicino a te</title>
+  
+  <!-- Leaflet CSS per la mappa interattiva -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <!-- Font Inter per una tipografia moderna e leggibile -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-content">
+      <div>
+        <h1>Esplora Dintorni</h1>
+        <p class="subtitle">Cerca luoghi reali, attrazioni e locali aggiornati in tempo reale</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Pannello Ricerca e Filtri -->
+    <section class="search-panel" aria-label="Ricerca e filtri">
+      <form id="search-form" class="search-bar">
+        <div class="input-group">
+          <input 
+            type="text" 
+            id="location-input" 
+            placeholder="Inserisci città, borgo o indirizzo (es. Torino, Alba...)" 
+            autocomplete="off"
+            required
+          />
+          <button type="button" id="geo-btn" class="btn-secondary" title="Usa la mia posizione GPS">
+            📍 La mia posizione
+          </button>
+        </div>
+        <button type="submit" id="search-btn" class="btn-primary">Cerca</button>
+      </form>
+
+      <!-- Filtri combinabili -->
+      <div class="filters-grid">
+        <div class="filter-item">
+          <label for="category-select">Categoria</label>
+          <select id="category-select">
+            <option value="all">Tutte le categorie</option>
+            <option value="culture">🏛️ Cultura, Musei e Monumenti</option>
+            <option value="nature">🌲 Natura, Parchi e Panorami</option>
+            <option value="food">🍝 Cibo, Ristoranti e Caffè</option>
+            <option value="nightlife">🍸 Svago, Pub e Nightlife</option>
+            <option value="family">🎡 Attività per Famiglie</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label for="radius-select">Raggio di ricerca</label>
+          <select id="radius-select">
+            <option value="2000">Entro 2 km</option>
+            <option value="5000" selected>Entro 5 km</option>
+            <option value="15000">Entro 15 km</option>
+            <option value="30000">Entro 30 km</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label for="sort-select">Ordina per</label>
+          <select id="sort-select">
+            <option value="relevance" selected>Rilevanza (completezza dati)</option>
+            <option value="distance">Distanza (più vicini prima)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Switch vista mobile / info risultati -->
+      <div class="results-toolbar">
+        <span id="status-text" class="status-text">Inserisci una località per iniziare la ricerca.</span>
+        <div class="view-toggle" role="group" aria-label="Cambia visualizzazione">
+          <button type="button" id="toggle-list" class="toggle-btn active">Elenco</button>
+          <button type="button" id="toggle-map" class="toggle-btn">Mappa</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Messaggi di stato (Loading / Errore / Vuoto) -->
+    <div id="loader" class="state-box hidden" role="status">
+      <div class="spinner"></div>
+      <p>Interrogazione database geografico in corso...</p>
+    </div>
+
+    <div id="message-box" class="state-box hidden" role="alert"></div>
+
+    <!-- Layout Principale: Lista + Mappa -->
+    <section id="content-area" class="content-layout hidden">
+      <div id="results-list" class="results-list" aria-live="polite"></div>
+      <div id="map-wrapper" class="map-wrapper">
+        <div id="map"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>Dati geografici in tempo reale da <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (Nominatim &amp; Overpass API). Cache locale attiva per ottimizzare le prestazioni.</p>
+    </div>
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
