@@ -3,92 +3,160 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Esplora Dintorni | Scopri luoghi reali vicino a te</title>
+  <title>WanderPro | Travel Intelligence & Itinerari Reali</title>
   
-  <!-- Leaflet CSS per la mappa interattiva -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <!-- Font Inter per una tipografia moderna e leggibile -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Header con Meteo Live e Salvati -->
   <header class="app-header">
     <div class="container header-content">
-      <div>
-        <h1>Esplora Dintorni</h1>
-        <p class="subtitle">Cerca luoghi reali, attrazioni e locali aggiornati in tempo reale</p>
+      <div class="brand">
+        <div class="brand-badge">PRO</div>
+        <div>
+          <h1>WanderPro</h1>
+          <p class="subtitle">Scopri luoghi reali, filtra le trappole per turisti e genera itinerari</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div id="weather-widget" class="weather-widget hidden" title="Meteo in tempo reale nella destinazione">
+          <span id="weather-icon">☀️</span>
+          <div>
+            <strong id="weather-temp">--°C</strong>
+            <small id="weather-desc">Meteo</small>
+          </div>
+          <button type="button" id="indoor-quick-btn" class="btn-mini-indoor hidden">☔ Solo al coperto</button>
+        </div>
+
+        <button type="button" id="saved-view-btn" class="btn-saved-header">
+          ❤️ Il mio Viaggio (<span id="saved-count">0</span>)
+        </button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Pannello Ricerca e Filtri -->
-    <section class="search-panel" aria-label="Ricerca e filtri">
+    <!-- Pannello Ricerca e Controlli Avanzati -->
+    <section class="search-panel" aria-label="Ricerca e filtri avanzati">
       <form id="search-form" class="search-bar">
         <div class="input-group">
           <input 
             type="text" 
             id="location-input" 
-            placeholder="Inserisci città, borgo o indirizzo (es. Torino, Alba...)" 
+            placeholder="Dove vuoi andare? (es. Torino, Alba, Billund, Roma...)" 
             autocomplete="off"
             required
           />
           <button type="button" id="geo-btn" class="btn-secondary" title="Usa la mia posizione GPS">
-            📍 La mia posizione
+            📍 Vicino a me
           </button>
         </div>
-        <button type="submit" id="search-btn" class="btn-primary">Cerca</button>
+        <button type="submit" id="search-btn" class="btn-primary">Esplora</button>
       </form>
 
-      <!-- Filtri combinabili -->
+      <!-- Filtri principali -->
       <div class="filters-grid">
         <div class="filter-item">
-          <label for="category-select">Categoria</label>
+          <label for="category-select">Cosa cerchi</label>
           <select id="category-select">
-            <option value="all">Tutte le categorie</option>
+            <option value="all">✨ Tutto il meglio nei dintorni</option>
             <option value="culture">🏛️ Cultura, Musei e Monumenti</option>
+            <option value="food">🍝 Cibo, Ristoranti & Trattorie</option>
             <option value="nature">🌲 Natura, Parchi e Panorami</option>
-            <option value="food">🍝 Cibo, Ristoranti e Caffè</option>
-            <option value="nightlife">🍸 Svago, Pub e Nightlife</option>
-            <option value="family">🎡 Attività per Famiglie</option>
+            <option value="nightlife">🍸 Aperitivo, Pub & Nightlife</option>
+            <option value="family">🎡 Parchi Tematici & Famiglie</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label for="vibe-select">Stile / Autenticità</label>
+          <select id="vibe-select">
+            <option value="all" selected>⚖️ Bilanciato (Iconici + Local)</option>
+            <option value="mustsee">⭐ Solo Must-See & Iconici</option>
+            <option value="local">💎 Chicche Locali / Anti-Turisti</option>
           </select>
         </div>
 
         <div class="filter-item">
           <label for="radius-select">Raggio di ricerca</label>
           <select id="radius-select">
-            <option value="2000">Entro 2 km</option>
-            <option value="5000" selected>Entro 5 km</option>
-            <option value="15000">Entro 15 km</option>
-            <option value="30000">Entro 30 km</option>
+            <option value="1500">A piedi (1.5 km)</option>
+            <option value="5000" selected>Area urbana (5 km)</option>
+            <option value="15000">Dintorni (15 km)</option>
+            <option value="30000">Gita fuori porta (30 km)</option>
           </select>
         </div>
 
         <div class="filter-item">
           <label for="sort-select">Ordina per</label>
           <select id="sort-select">
-            <option value="relevance" selected>Rilevanza (completezza dati)</option>
+            <option value="relevance" selected>Qualità & Popolarità</option>
             <option value="distance">Distanza (più vicini prima)</option>
           </select>
         </div>
       </div>
 
-      <!-- Switch vista mobile / info risultati -->
+      <!-- Switch rapidi + Generatore Giornata Perfetta -->
+      <div class="pro-bar">
+        <label class="chip-toggle">
+          <input type="checkbox" id="indoor-checkbox" />
+          <span>🏛️ Solo luoghi al coperto (anti-pioggia)</span>
+        </label>
+
+        <div class="generator-box">
+          <span class="gen-label">⚡ Generatore Itinerario:</span>
+          <select id="trip-duration-select" aria-label="Durata itinerario">
+            <option value="half">Mezza giornata (3 tappe)</option>
+            <option value="full" selected>1 Giorno intero (5 tappe)</option>
+            <option value="foodtour">Tour Gastronomico (4 tappe)</option>
+          </select>
+          <button type="button" id="generate-trip-btn" class="btn-magic">Crea Giornata Perfetta</button>
+        </div>
+      </div>
+
+      <!-- Barra stato e azioni viaggio -->
       <div class="results-toolbar">
-        <span id="status-text" class="status-text">Inserisci una località per iniziare la ricerca.</span>
-        <div class="view-toggle" role="group" aria-label="Cambia visualizzazione">
-          <button type="button" id="toggle-list" class="toggle-btn active">Elenco</button>
-          <button type="button" id="toggle-map" class="toggle-btn">Mappa</button>
+        <span id="status-text" class="status-text">Inserisci una destinazione per avviare l'analisi in tempo reale.</span>
+        <div class="toolbar-actions">
+          <button type="button" id="share-trip-btn" class="btn-share hidden">🔗 Condividi Link Viaggio</button>
+          <button type="button" id="route-gmaps-btn" class="btn-route hidden">🗺️ Apri Percorso Multi-Tappa</button>
+          <button type="button" id="clear-saved-btn" class="btn-danger-outline hidden">Svuota</button>
+          <div class="view-toggle" role="group" aria-label="Cambia visualizzazione">
+            <button type="button" id="toggle-list" class="toggle-btn active">Schede</button>
+            <button type="button" id="toggle-map" class="toggle-btn">Mappa</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Riepilogo Budget & Tempi (visibile in modalità Viaggio Salvato) -->
+      <div id="trip-summary-bar" class="trip-summary-bar hidden">
+        <div class="summary-stat">
+          <span>📍 Tappe</span>
+          <strong id="sum-stops">0</strong>
+        </div>
+        <div class="summary-stat">
+          <span>⏱️ Tempo stimato</span>
+          <strong id="sum-hours">0h</strong>
+        </div>
+        <div class="summary-stat">
+          <span>💶 Budget stimato</span>
+          <strong id="sum-budget">0 €</strong>
+        </div>
+        <div class="summary-stat">
+          <span>🚶 Distanza percorso</span>
+          <strong id="sum-km">0 km</strong>
         </div>
       </div>
     </section>
 
-    <!-- Messaggi di stato (Loading / Errore / Vuoto) -->
+    <!-- Messaggi di stato -->
     <div id="loader" class="state-box hidden" role="status">
       <div class="spinner"></div>
-      <p>Interrogazione database geografico in corso...</p>
+      <p>Analisi punti di interesse, meteo e dati enciclopedici in corso...</p>
     </div>
 
     <div id="message-box" class="state-box hidden" role="alert"></div>
@@ -104,11 +172,13 @@
 
   <footer class="app-footer">
     <div class="container">
-      <p>Dati geografici in tempo reale da <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (Nominatim &amp; Overpass API). Cache locale attiva per ottimizzare le prestazioni.</p>
+      <p>WanderPro • Dati in tempo reale da OpenStreetMap, Wikipedia &amp; Open-Meteo. Nessuna API Key richiesta, 100% gratuito.</p>
     </div>
   </footer>
 
-  <!-- Leaflet JS -->
+  <!-- Toast notifiche rapide -->
+  <div id="toast" class="toast hidden"></div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="app.js"></script>
 </body>
