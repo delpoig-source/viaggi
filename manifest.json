@@ -1,0 +1,19 @@
+{
+  "name": "WanderPro — Travel Intelligence",
+  "short_name": "WanderPro",
+  "description": "Scopri luoghi reali, crea itinerari con orari e percorsi stradali veri.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M256 108c-68 0-124 55-124 123 0 92 124 189 124 189s124-97 124-189c0-68-56-123-124-123zm0 168a45 45 0 1 1 0-90 45 45 0 0 1 0 90z' fill='%23ffffff'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
